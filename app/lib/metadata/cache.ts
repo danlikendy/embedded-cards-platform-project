@@ -1,5 +1,6 @@
 import type { LinkMetadata } from '@/types/metadata'
 
+const CAPACITY = 512
 const TTL_MS = 24 * 60 * 60 * 1000 // 24 hours
 
 interface CacheEntry {
@@ -13,14 +14,21 @@ const store = new Map<string, CacheEntry>()
 export function cacheGet(key: string): LinkMetadata | null {
   const entry = store.get(key)
   if (!entry) return null
-  if (Date.now() > entry.expiresAt) {
+  if (Date.now() >= entry.expiresAt) {
     store.delete(key)
     return null
   }
+  store.delete(key)
+  store.set(key, entry)
   return entry.data
 }
 
 export function cacheSet(key: string, data: LinkMetadata): void {
+  store.delete(key)
+  if (store.size >= CAPACITY) {
+    const oldest = store.keys().next()
+    if (!oldest.done) store.delete(oldest.value)
+  }
   store.set(key, { data, expiresAt: Date.now() + TTL_MS })
 }
 
