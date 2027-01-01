@@ -1,8 +1,8 @@
 # Embedded cards editor
 
-The Next.js editor uses CodeMirror for Markdown. This example explores responsive sizing for embedded content.
+The Next.js editor uses CodeMirror for Markdown.
 
-[Interactive example](https://danlikendy.github.io/embedded-cards-platform-project/) · [Code reference](app/package.json)
+[When does a link preview expire?](https://danlikendy.github.io/embedded-cards-platform-project/) · [Implementation](app/lib/metadata/cache.ts)
 
 ## Local development
 
@@ -14,6 +14,10 @@ npm run dev
 
 Use the URL printed by Next.js. Run npm run lint and npm run build in app before release. Use plain sample Markdown during local testing.
 
-## Example
+## Replay a cache trace
 
-The available width includes the gaps between cards. Add one gap to the available width and divide by the minimum card width plus one gap. Round down to get the count. The example runs entirely in the browser and uses synthetic inputs.
+The Markdown editor keeps up to 512 metadata records in memory. Reading a preview moves it to the back of the eviction queue, but its original deadline stays fixed.
+
+Open the [interactive example](https://danlikendy.github.io/embedded-cards-platform-project/) with its default inputs. At hour 23 the read protects paper from eviction. Inserting demo into the full cache displaces notes. One hour later paper expires anyway. Replace the read with a write to start another 24 hours.
+
+The size includes expired keys until a lookup or eviction removes them. This trace runs the cache with a simulated clock in one tab. Separate server processes have separate maps.
